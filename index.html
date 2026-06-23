@@ -12,7 +12,7 @@
 
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
 <link href="https://api.fontshare.com/v2/css?f[]=khand@400,500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
-<link rel="preconnect" href="https://images.pexels.com" crossorigin />
+<link rel="preload" as="image" href="images/hero-braids.jpg" />
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E0A12'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23C56BC5' text-anchor='middle' font-style='italic'%3EG%3C/text%3E%3C/svg%3E" />
 
@@ -33,6 +33,11 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+
+  /* scroll progress (top hairline) */
+  .progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:80;
+    background:linear-gradient(90deg,var(--violet),var(--violet-lit) 60%,var(--foil));
+    box-shadow:0 0 10px -1px var(--violet-glow);transition:width .12s linear}
   body{
     background:var(--ink);
     color:var(--paper);
@@ -120,7 +125,12 @@
     display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:end}
   .hero-copy{max-width:640px}
   .hero h1{font-size:clamp(3.3rem,11vw,8.4rem);font-weight:700;margin:.5rem 0 0}
-  .hero h1 .ital{font-family:Georgia,serif;font-style:italic;font-weight:400;text-transform:none;color:var(--violet-lit);letter-spacing:-.01em}
+  .hero h1 .ital{font-family:Georgia,serif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;
+    background:linear-gradient(100deg,var(--violet-lit) 0%,var(--foil) 45%,var(--violet-lit) 60%,var(--violet-lit) 100%);
+    background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:var(--violet-lit);-webkit-text-fill-color:transparent;
+    animation:sheen 6.5s var(--ease) infinite}
+  @supports not ((-webkit-background-clip:text) or (background-clip:text)){.hero h1 .ital{color:var(--violet-lit);-webkit-text-fill-color:var(--violet-lit)}}
+  @keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
   .hero h1 em{font-style:normal}
   .hero .sub{margin-top:1.4rem;font-size:clamp(1rem,1.5vw,1.15rem);color:var(--muted);max-width:46ch}
   .hero .sub b{color:var(--paper);font-weight:500}
@@ -137,8 +147,15 @@
 
   .hero-photo{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;
     box-shadow:0 40px 80px -40px #000, 0 0 0 1px var(--line);transform:translateY(0)}
-  .hero-photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform .9s var(--ease)}
-  .hero-photo:hover img{transform:scale(1.08)}
+  /* unified grade so mixed-shoot photos read as one brand */
+  .hero-photo img,.tile img,.promise .ph img{
+    filter:saturate(1.04) contrast(1.04) brightness(.99);
+  }
+  .hero-photo::before,.promise .ph::before{content:"";position:absolute;inset:0;z-index:1;
+    pointer-events:none;mix-blend-mode:soft-light;
+    background:linear-gradient(150deg,rgba(142,59,142,.22),transparent 55%,rgba(233,216,181,.08))}
+  .hero-photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform .9s var(--ease),filter .5s var(--ease)}
+  .hero-photo:hover img{transform:scale(1.08);filter:saturate(1.12) contrast(1.06)}
   .hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(14,10,18,.5))}
   .photo-tag{position:absolute;left:14px;bottom:14px;z-index:2;font-family:"Khand";text-transform:uppercase;
     letter-spacing:.16em;font-size:.7rem;color:var(--paper);background:rgba(14,10,18,.55);
@@ -187,9 +204,11 @@
     transition:transform .55s var(--ease),opacity .45s var(--ease),box-shadow .35s var(--ease);
   }
   .tile.hide{display:none}
-  .tile img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .8s var(--ease)}
-  .tile:hover img{transform:scale(1.06)}
-  .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(14,10,18,.78))}
+  .tile img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .8s var(--ease),filter .5s var(--ease)}
+  .tile:hover img{transform:scale(1.06);filter:saturate(1.12) contrast(1.06)}
+  .tile::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:soft-light;
+    background:linear-gradient(160deg,rgba(142,59,142,.18),transparent 60%)}
+  .tile::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 45%,rgba(14,10,18,.78))}
   .tile .meta{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:.6rem}
   .tile .meta h4{font-family:"Khand";font-weight:600;text-transform:uppercase;font-size:1.18rem;letter-spacing:.02em;line-height:1}
   .tile .meta span{font-family:"Satoshi";font-size:.72rem;color:var(--violet-lit);letter-spacing:.14em;text-transform:uppercase}
@@ -247,7 +266,9 @@
   .vrow a{color:var(--paper);border-bottom:1px solid transparent;transition:.2s}
   .vrow a:hover{border-color:var(--violet-lit);color:var(--violet-lit)}
   .map{border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:340px;position:relative}
-  .map iframe{width:100%;height:100%;min-height:340px;border:0;filter:grayscale(.3) contrast(1.05)}
+  .map iframe{width:100%;height:100%;min-height:340px;border:0;display:block}
+  .map::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(142,59,142,.10),transparent 35%,rgba(14,10,18,.28));mix-blend-mode:multiply}
 
   /* ---------- footer ---------- */
   footer{border-top:1px solid var(--line);background:var(--ink-2);padding:64px 0 30px;position:relative}
@@ -303,6 +324,7 @@
 </style>
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"></div>
 <div class="aura"></div>
 <div class="grain"></div>
 
@@ -351,7 +373,7 @@
       </div>
     </div>
     <div class="hero-photo">
-      <img src="https://images.pexels.com/photos/11515382/pexels-photo-11515382.jpeg?auto=compress&cs=tinysrgb&w=1100" alt="A woman wearing long box braids photographed against a deep colored backdrop" loading="eager" />
+      <img src="images/hero-braids.jpg" alt="A Black woman wearing long knotless box braids photographed against a deep colored backdrop" loading="eager" width="800" height="1067" />
       <span class="photo-tag">Knotless, mid-back</span>
     </div>
   </div>
@@ -427,39 +449,39 @@
 
     <div class="grid" id="grid" aria-live="polite">
       <figure class="tile t-tall" data-cat="braids">
-        <img src="https://images.pexels.com/photos/18579806/pexels-photo-18579806.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Close portrait of a woman wearing intricately parted box braids" loading="lazy" />
+        <img src="images/braids-parted.jpg" alt="Close portrait of a Black woman wearing intricately parted box braids" loading="lazy" />
         <figcaption class="meta"><h4>Knotless, parted clean</h4><span>Braids</span></figcaption>
       </figure>
       <figure class="tile t-med" data-cat="color">
-        <img src="https://images.pexels.com/photos/7388940/pexels-photo-7388940.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Stylist applying hair color with a brush to a Black client in a salon chair" loading="lazy" />
-        <figcaption class="meta"><h4>Foiled and toned</h4><span>Color</span></figcaption>
+        <img src="images/color-natural.jpg" alt="Gloved stylist hands working hair color through a client's natural coily hair" loading="lazy" />
+        <figcaption class="meta"><h4>Color on natural</h4><span>Color</span></figcaption>
       </figure>
       <figure class="tile t-sq" data-cat="silk">
-        <img src="https://images.pexels.com/photos/29189917/pexels-photo-29189917.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Hairdresser styling a client's sleek pressed hair in a modern salon" loading="lazy" />
+        <img src="images/silkpress-styled.jpg" alt="Black woman having her pressed and styled hair finished in the salon chair" loading="lazy" />
         <figcaption class="meta"><h4>Pressed and swinging</h4><span>Silk Press</span></figcaption>
       </figure>
       <figure class="tile t-sq" data-cat="locs">
-        <img src="https://images.pexels.com/photos/7062012/pexels-photo-7062012.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Portrait of a person with neatly maintained locs in a denim jacket" loading="lazy" />
+        <img src="images/locs-kept.jpg" alt="Portrait of a Black person with neatly maintained locs" loading="lazy" />
         <figcaption class="meta"><h4>Kept and retwisted</h4><span>Locs</span></figcaption>
       </figure>
       <figure class="tile t-med" data-cat="braids">
-        <img src="https://images.pexels.com/photos/5301538/pexels-photo-5301538.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Detail of long African braids styled on a model" loading="lazy" />
+        <img src="images/braids-feedin.jpg" alt="Detail of long feed-in braids styled on a Black model" loading="lazy" />
         <figcaption class="meta"><h4>Feed-in, mid-back</h4><span>Braids</span></figcaption>
       </figure>
       <figure class="tile t-sq" data-cat="color">
-        <img src="https://images.pexels.com/photos/7388932/pexels-photo-7388932.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Hair dye being applied to a client's natural curly hair in a salon" loading="lazy" />
-        <figcaption class="meta"><h4>Dimension on natural</h4><span>Color</span></figcaption>
+        <img src="images/color-finished.jpg" alt="Black woman with richly dimensioned color and a sleek finished style" loading="lazy" />
+        <figcaption class="meta"><h4>Dimension, finished</h4><span>Color</span></figcaption>
       </figure>
       <figure class="tile t-wide" data-cat="silk">
-        <img src="https://images.pexels.com/photos/3993451/pexels-photo-3993451.jpeg?auto=compress&cs=tinysrgb&w=1100" alt="Professional hair wash at the bowl before a press in a salon" loading="lazy" />
-        <figcaption class="meta"><h4>Wash, then the press</h4><span>Silk Press</span></figcaption>
+        <img src="images/salon-scene.jpg" alt="Two Black women styling and finishing hair together in the salon" loading="lazy" />
+        <figcaption class="meta"><h4>In the chair, taking our time</h4><span>Silk Press</span></figcaption>
       </figure>
       <figure class="tile t-sq" data-cat="braids">
-        <img src="https://images.pexels.com/photos/5957103/pexels-photo-5957103.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Woman wearing braids smiling in a celebratory moment" loading="lazy" />
+        <img src="images/braids-fresh.jpg" alt="Black woman wearing fresh braids in a celebratory moment" loading="lazy" />
         <figcaption class="meta"><h4>Fresh out the chair</h4><span>Braids</span></figcaption>
       </figure>
       <figure class="tile t-med" data-cat="locs">
-        <img src="https://images.pexels.com/photos/36587243/pexels-photo-36587243.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Hairstylist at work styling a client in a vibrant salon" loading="lazy" />
+        <img src="images/locs-styling.jpg" alt="Black hairstylist at work styling a client's hair in a vibrant salon" loading="lazy" />
         <figcaption class="meta"><h4>Loc styling day</h4><span>Locs</span></figcaption>
       </figure>
     </div>
@@ -480,7 +502,7 @@
       </div>
     </div>
     <div class="ph reveal">
-      <img src="https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=900" alt="A stylist washing a client's hair at the bowl in a modern salon" loading="lazy" />
+      <img src="images/chair-glam.jpg" alt="A Black woman with flawless makeup and a sleek finished style, fresh from the chair" loading="lazy" />
     </div>
   </div>
 </section>
@@ -596,13 +618,27 @@
   // year
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  // nav scrolled state
+  // nav scrolled state + scroll progress
   var hdr = document.getElementById('hdr');
-  var onScroll = function(){ hdr.classList.toggle('scrolled', window.scrollY > 24); };
+  var prog = document.getElementById('progress');
+  var onScroll = function(){
+    var y = window.scrollY;
+    hdr.classList.toggle('scrolled', y > 24);
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    if(prog) prog.style.width = (h > 0 ? Math.min(100, (y/h)*100) : 0) + '%';
+  };
   onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll, {passive:true});
 
-  // reveal on scroll
+  // reveal on scroll, with a gentle per-group stagger
   var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // stagger siblings inside each card group
+  ['.svc-grid','.rev-grid','.stats'].forEach(function(sel){
+    var grp = document.querySelector(sel); if(!grp) return;
+    Array.prototype.slice.call(grp.children).forEach(function(child, i){
+      if(child.classList.contains('reveal')) child.style.transitionDelay = (i*0.09)+'s';
+    });
+  });
   if(!rm && 'IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){
       es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
