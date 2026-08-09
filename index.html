@@ -98,11 +98,36 @@
     font-size:.92rem;padding:9px 18px;border-radius:40px;
     background:var(--violet);color:#fff;
     box-shadow:0 10px 26px -12px var(--violet-glow);transition:.25s var(--ease);white-space:nowrap;
+    /* .callcta is a <button> now (the Call-or-Text trigger), so reset UA chrome */
+    border:0;cursor:pointer;font:inherit;font-family:"Khand",sans-serif;font-weight:600;line-height:1;
   }
   .callcta:hover{transform:translateY(-1px);background:var(--violet-lit);color:#1a0c1c}
   .callcta svg{width:15px;height:15px}
   .callcta .num{display:inline}
   .callcta .lbl{display:none}
+
+  /* ---------- call or text chooser ----------
+     Root is .cot, NOT .wrap: .wrap is the global page container (max-width +
+     padding) and inheriting it throws the popover off the right of the screen. */
+  .cot{position:relative;display:inline-flex}
+  .cot .cot-menu{
+    position:absolute;top:calc(100% + 10px);right:0;z-index:80;width:max-content;min-width:246px;
+    background:#170F1B;border:1px solid rgba(244,238,246,.14);border-radius:16px;padding:6px;
+    display:grid;gap:2px;opacity:0;transform:translateY(-6px);pointer-events:none;
+    box-shadow:0 24px 50px -18px rgba(0,0,0,.8);transition:opacity .26s var(--ease),transform .26s var(--ease)
+  }
+  .cot .cot-menu[data-open="true"]{opacity:1;transform:none;pointer-events:auto}
+  .cot .cot-menu a{
+    display:grid;grid-template-columns:auto 1fr;align-items:center;gap:11px;
+    padding:11px 13px;border-radius:11px;color:var(--paper);transition:.25s var(--ease)
+  }
+  .cot .cot-menu a:hover,.cot .cot-menu a:focus-visible{background:rgba(197,107,197,.16);color:var(--violet-lit)}
+  .cot .cot-menu svg{width:17px;height:17px}
+  .cot .cot-menu strong{display:block;font-family:"Khand";font-weight:600;text-transform:uppercase;letter-spacing:.09em;font-size:.82rem;line-height:1.1}
+  .cot .cot-menu em{display:block;font-style:normal;font-family:"Satoshi";font-size:.72rem;color:var(--muted);margin-top:2px}
+
+  /* inline pair, for the visit card where hiding the choice behind a tap is pointless */
+  .cot-pair{display:flex;flex-wrap:wrap;gap:10px;align-self:flex-start;margin-top:.4rem}
 
   /* ---------- hero ---------- */
   .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding-bottom:7vh;overflow:hidden}
@@ -288,9 +313,12 @@
   .foot-bottom a.sig:hover{color:var(--violet-lit);border-color:var(--violet-lit)}
 
   /* mobile call pill */
-  .mobcall{display:none;position:fixed;right:16px;bottom:16px;z-index:70;width:54px;height:54px;border-radius:50%;
-    background:var(--violet);color:#fff;align-items:center;justify-content:center;
+  /* mobile call OR text pills: dialling is not the only way people book */
+  .mobdock{display:none;position:fixed;right:16px;bottom:16px;z-index:70;flex-direction:column;gap:10px}
+  .mobcall{width:54px;height:54px;border-radius:50%;
+    background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;
     box-shadow:0 14px 30px -10px var(--violet-glow),0 0 0 1px rgba(244,238,246,.14)}
+  .mobcall.ghost{background:#170F1B;color:var(--violet-lit);box-shadow:0 14px 30px -14px rgba(0,0,0,.9),0 0 0 1px rgba(197,107,197,.4)}
   .mobcall svg{width:22px;height:22px}
 
   /* ---------- responsive ---------- */
@@ -310,7 +338,7 @@
     .callcta .num{display:none}.callcta .lbl{display:inline}
     .callcta{padding:9px 12px}
     .callcta svg{width:18px;height:18px}
-    .mobcall{display:flex}
+    .mobdock{display:flex}
     .grid{gap:12px}
     .tile.t-tall,.tile.t-wide,.tile.t-sq,.tile.t-med{grid-column:span 12;aspect-ratio:4/3;min-height:230px}
     .foot{grid-template-columns:1fr}
@@ -341,11 +369,23 @@
       <a href="#chair">The Chair</a>
       <a href="#visit">Visit</a>
     </div>
-    <a class="callcta" href="tel:+19736516274">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg>
-      <span class="num">(973) 651-6274</span>
-      <span class="lbl">Call</span>
-    </a>
+    <div class="cot">
+      <button type="button" class="callcta" id="cotTrigger" aria-expanded="false" aria-haspopup="menu" aria-controls="cotMenu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span class="num" data-phone-text>(973) 651-6274</span>
+        <span class="lbl">Call or text</span>
+      </button>
+      <div class="cot-menu" id="cotMenu" role="menu" data-open="false">
+        <a role="menuitem" data-tel href="tel:+19736516274">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span><strong>Call the chair</strong><em>Straight through to the salon</em></span>
+        </a>
+        <a role="menuitem" data-sms href="sms:+19736516274?&amp;body=Hi%20Glitz%20%26%20Glamour%2C%20I'm%20sending%20a%20photo%20of%20the%20style%20I%20want.%20Can%20you%20do%20it%2C%20and%20when's%20your%20next%20opening%3F">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span><strong>Text a photo</strong><em>Send the style, get a yes and a time</em></span>
+        </a>
+      </div>
+    </div>
   </nav>
 </header>
 
@@ -549,16 +589,22 @@
         </div>
         <div class="vrow">
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg></span>
-          <div><h4>Call or text</h4><p><a href="tel:+19736516274">(973) 651-6274</a></p></div>
+          <div><h4>Call or text</h4><p><a data-tel href="tel:+19736516274"><span data-phone-text>(973) 651-6274</span></a></p></div>
         </div>
         <div class="vrow">
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
           <div><h4>Hours</h4><p>By appointment. Call for hours and same-day openings.</p></div>
         </div>
-        <a class="btn btn-pri" href="tel:+19736516274" style="align-self:flex-start;margin-top:.4rem">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg>
-          Call to book
-        </a>
+        <div class="cot-pair">
+          <a class="btn btn-pri" data-tel href="tel:+19736516274">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call to book
+          </a>
+          <a class="btn btn-ghost" data-sms href="sms:+19736516274?&amp;body=Hi%20Glitz%20%26%20Glamour%2C%20I'm%20sending%20a%20photo%20of%20the%20style%20I%20want.%20Can%20you%20do%20it%2C%20and%20when's%20your%20next%20opening%3F">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Text your inspo photo
+          </a>
+        </div>
       </div>
       <div class="map reveal">
         <iframe
@@ -578,9 +624,9 @@
       <div class="fbrand">
         <b>Glitz<span class="amp">&amp;</span>Glamour</b>
         <p>A South Main Street hair salon in the City of Orange, NJ. Braids, silk press, color, and locs, finished without the rush.</p>
-        <a class="fcta" href="tel:+19736516274">
+        <a class="fcta" data-tel href="tel:+19736516274">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg>
-          (973) 651-6274
+          <span data-phone-text>(973) 651-6274</span>
         </a>
       </div>
       <div>
@@ -598,7 +644,8 @@
           <li><a href="https://www.google.com/maps?q=191+S+Main+St,+Orange,+NJ+07050" target="_blank" rel="noopener">191 S Main St, Orange, NJ</a></li>
           <li><a href="#visit">By appointment</a></li>
           <li><a href="#gallery">The gallery</a></li>
-          <li><a href="tel:+19736516274">Call to book</a></li>
+          <li><a data-tel href="tel:+19736516274">Call to book</a></li>
+          <li><a data-sms href="sms:+19736516274?&amp;body=Hi%20Glitz%20%26%20Glamour%2C%20I'm%20sending%20a%20photo%20of%20the%20style%20I%20want.%20Can%20you%20do%20it%2C%20and%20when's%20your%20next%20opening%3F">Text your inspo photo</a></li>
         </ul>
       </div>
     </div>
@@ -609,14 +656,56 @@
   </div>
 </footer>
 
-<a class="mobcall" href="tel:+19736516274" aria-label="Call Glitz and Glamour">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg>
-</a>
+<div class="mobdock">
+  <a class="mobcall ghost" data-sms href="sms:+19736516274?&amp;body=Hi%20Glitz%20%26%20Glamour%2C%20I'm%20sending%20a%20photo%20of%20the%20style%20I%20want.%20Can%20you%20do%20it%2C%20and%20when's%20your%20next%20opening%3F" aria-label="Text Glitz and Glamour a photo of the style you want">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  </a>
+  <a class="mobcall" data-tel href="tel:+19736516274" aria-label="Call Glitz and Glamour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13 1 .37 1.95.7 2.88a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.11-.45c.93.33 1.88.57 2.88.7A2 2 0 0 1 22 16.92z"/></svg>
+  </a>
+</div>
 
 <script>
 (function(){
   // year
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ---------- PHONE DOCTRINE ----------
+     ONE digits-only constant. Display and every tel:/sms: href are derived from
+     it, so the number a visitor reads can never drift from the number the button
+     dials. The markup already ships the correct values so no-JS visitors are
+     fine; this just makes drift structurally impossible. */
+  var PHONE_DIGITS = '9736516274';
+  var SMS_BODY = "Hi Glitz & Glamour, I'm sending a photo of the style I want. Can you do it, and when's your next opening?";
+  var d = PHONE_DIGITS.replace(/\D+/g,'').slice(-10);
+  var pretty = '(' + d.slice(0,3) + ') ' + d.slice(3,6) + '-' + d.slice(6);
+  var e164 = '+1' + d;
+  document.querySelectorAll('[data-phone-text]').forEach(function(n){ n.textContent = pretty; });
+  document.querySelectorAll('[data-tel]').forEach(function(a){ a.setAttribute('href','tel:' + e164); });
+  /* separator is ?&body= : iOS wanted &body=, Android wanted ?body=, this parses on both */
+  document.querySelectorAll('[data-sms]').forEach(function(a){
+    a.setAttribute('href','sms:' + e164 + '?&body=' + encodeURIComponent(SMS_BODY));
+  });
+
+  /* Call-or-Text chooser: plenty of clients will never dial, but they will text
+     a photo of the style they want, and that photo is the whole consult. */
+  var cotTrigger = document.getElementById('cotTrigger');
+  var cotMenu = document.getElementById('cotMenu');
+  if (cotTrigger && cotMenu) {
+    var setCot = function(open){
+      cotMenu.setAttribute('data-open', open ? 'true' : 'false');
+      cotTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    cotTrigger.addEventListener('click', function(e){
+      e.stopPropagation();
+      setCot(cotMenu.getAttribute('data-open') !== 'true');
+    });
+    cotMenu.addEventListener('click', function(e){ if (e.target.closest('a')) setCot(false); });
+    document.addEventListener('mousedown', function(e){
+      if (!cotTrigger.parentNode.contains(e.target)) setCot(false);
+    });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setCot(false); });
+  }
 
   // nav scrolled state + scroll progress
   var hdr = document.getElementById('hdr');
